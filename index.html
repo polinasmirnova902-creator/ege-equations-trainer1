@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Электронный тренажёр: уравнения и неравенства</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --text:#1f2937;
+      --muted:#6b7280;
+      --line:#e5e7eb;
+      --accent:#2563eb;
+      --accent2:#0f766e;
+      --danger:#dc2626;
+      --warn:#d97706;
+      --ok:#16a34a;
+      --soft:#eef2ff;
+      --shadow:0 14px 35px rgba(15,23,42,.08);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 280px);
+      color:var(--text);
+      line-height:1.55;
+    }
+    header{
+      position:sticky;
+      top:0;
+      z-index:10;
+      background:rgba(246,247,251,.86);
+      backdrop-filter:blur(16px);
+      border-bottom:1px solid rgba(229,231,235,.9);
+    }
+    .wrap{max-width:1180px;margin:0 auto;padding:18px}
+    .topbar{display:flex;gap:16px;align-items:center;justify-content:space-between}
+    .brand{display:flex;gap:12px;align-items:center;min-width:240px}
+    .logo{
+      width:44px;height:44px;border-radius:15px;
+      display:grid;place-items:center;color:white;font-weight:800;
+      background:linear-gradient(135deg,var(--accent),#7c3aed);
+      box-shadow:0 10px 24px rgba(37,99,235,.25);
+    }
+    .brand h1{font-size:17px;margin:0;line-height:1.2}
+    .brand small{display:block;color:var(--muted);font-weight:500;margin-top:2px}
+    nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+    button,.btn,select,input,textarea{
+      font:inherit;
+    }
+    button,.btn{
+      border:0;
+      background:#fff;
+      color:var(--text);
+      padding:10px 13px;
+      border-radius:14px;
+      cursor:pointer;
+      box-shadow:inset 0 0 0 1px var(--line);
+      transition:.16s transform,.16s background,.16s box-shadow;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      font-weight:650;
+    }
+    button:hover,.btn:hover{transform:translateY(-1px);box-shadow:inset 0 0 0 1px #cbd5e1,0 8px 18px rgba(15,23,42,.08)}
+    button.primary,.btn.primary{background:var(--accent);color:white;box-shadow:0 10px 22px rgba(37,99,235,.22)}
+    button.good{background:var(--ok);color:white;box-shadow:0 10px 22px rgba(22,163,74,.2)}
+    button.warn{background:var(--warn);color:white;box-shadow:0 10px 22px rgba(217,119,6,.18)}
+    button.danger{background:var(--danger);color:white;box-shadow:0 10px 22px rgba(220,38,38,.18)}
+    button.ghost{background:transparent;box-shadow:inset 0 0 0 1px transparent;color:var(--muted)}
+    nav button.active{background:var(--text);color:white;box-shadow:0 10px 18px rgba(15,23,42,.18)}
+    main .page{display:none;animation:fade .18s ease-out}
+    main .page.active{display:block}
+    @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+    .hero{
+      display:grid;
+      grid-template-columns:1.05fr .95fr;
+      gap:24px;
+      align-items:stretch;
+      padding-top:24px;
+    }
+    .card{
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(229,231,235,.92);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:22px;
+    }
+    .hero h2{font-size:42px;line-height:1.05;margin:0 0 16px;letter-spacing:-.02em}
+    .hero p{font-size:18px;color:#374151;margin:0 0 16px}
+    .pillrow{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}
+    .pill{padding:8px 11px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);font-size:14px;color:#475569;font-weight:650}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+    .grid.two{grid-template-columns:repeat(2,1fr)}
+    .grid.four{grid-template-columns:repeat(4,1fr)}
+    .mini{
+      padding:16px;
+      border-radius:18px;
+      border:1px solid var(--line);
+      background:#fff;
+    }
+    .mini h3{margin:0 0 8px;font-size:17px}
+    .mini p,.muted{color:var(--muted);margin:0}
+    .section-title{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:26px 0 14px}
+    .section-title h2{margin:0;font-size:28px;letter-spacing:-.01em}
+    .section-title p{margin:4px 0 0;color:var(--muted)}
+    .theory-list{display:grid;gap:16px}
+    details.theory-card{
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:20px;
+      box-shadow:0 10px 26px rgba(15,23,42,.05);
+      overflow:hidden;
+    }
+    details.theory-card summary{
+      cursor:pointer;
+      list-style:none;
+      padding:18px 20px;
+      display:flex;
+      justify-content:space-between;
+      gap:14px;
+      align-items:center;
+      font-weight:800;
+    }
+    details.theory-card summary::-webkit-details-marker{display:none}
+    .theory-body{padding:0 20px 20px;border-top:1px solid var(--line)}
+    .theory-body h4{margin:18px 0 8px}
+    .theory-body ul,.theory-body ol{margin-top:8px;padding-left:22px}
+    .formula{
+      padding:12px 14px;
+      background:#f8fafc;
+      border:1px dashed #cbd5e1;
+      border-radius:15px;
+      font-family:"Cambria Math","Times New Roman",serif;
+      overflow:auto;
+    }
+    .trainer-layout{display:grid;grid-template-columns:340px 1fr;gap:18px;align-items:start}
+    label{display:block;font-weight:750;margin:12px 0 6px}
+    select,input,textarea{
+      width:100%;
+      padding:12px 13px;
+      border-radius:14px;
+      border:1px solid #cbd5e1;
+      background:#fff;
+      color:var(--text);
+      outline:none;
+    }
+    input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(37,99,235,.1)}
+    .task-box{min-height:420px;display:flex;flex-direction:column;gap:15px}
+    .task-head{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .badge{font-size:13px;font-weight:800;padding:6px 10px;border-radius:999px;background:var(--soft);color:#3730a3}
+    .badge.green{background:#dcfce7;color:#166534}.badge.orange{background:#ffedd5;color:#9a3412}.badge.red{background:#fee2e2;color:#991b1b}
+    .condition{
+      padding:18px;
+      border-radius:18px;
+      background:#f8fafc;
+      border:1px solid var(--line);
+      font-size:20px;
+      font-family:"Cambria Math","Times New Roman",serif;
+    }
+    .answer-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}
+    .message{padding:14px;border-radius:16px;border:1px solid var(--line);background:#fff;display:none}
+    .message.show{display:block}.message.ok{border-color:#86efac;background:#f0fdf4}.message.bad{border-color:#fca5a5;background:#fef2f2}.message.info{border-color:#bfdbfe;background:#eff6ff}
+    .steps{display:none;background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px}
+    .steps.show{display:block}
+    .steps ol{margin:8px 0 0;padding-left:22px}
+    .progress-bar{height:12px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+    .progress-bar span{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0%}
+    table{width:100%;border-collapse:collapse;background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+    th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    th{background:#f8fafc;font-size:14px;color:#475569}
+    tr:last-child td{border-bottom:0}
+    .diag-question{display:none}.diag-question.active{display:block}
+    .stat-number{font-size:34px;font-weight:900;letter-spacing:-.02em;margin:0}
+    .small-note{font-size:13px;color:var(--muted)}
+    .svgbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;overflow:hidden}
+    svg{max-width:100%;height:auto;display:block}
+    footer{color:var(--muted);font-size:14px;text-align:center;padding:32px 18px}
+    .mobile-only{display:none}
+    @media (max-width:920px){
+      .topbar{align-items:flex-start;flex-direction:column}.brand{min-width:0}nav{justify-content:flex-start}
+      .hero,.trainer-layout,.grid.two{grid-template-columns:1fr}.grid,.grid.four{grid-template-columns:1fr 1fr}.hero h2{font-size:34px}
+    }
+    @media (max-width:580px){
+      .wrap{padding:12px}.grid,.grid.four{grid-template-columns:1fr}.answer-row{grid-template-columns:1fr}.hero h2{font-size:29px}
+      nav button{padding:9px 10px;font-size:14px}.card{padding:16px;border-radius:18px}.condition{font-size:18px}
+    }
+    @media print{
+      header,.no-print{display:none!important}body{background:#fff}.card{box-shadow:none;border:1px solid #999}.page{display:block!important}.wrap{max-width:none}.hero,.trainer-layout,.grid,.grid.two,.grid.four{display:block}.mini{margin-bottom:10px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap topbar">
+    <div class="brand">
+      <div class="logo">∑</div>
+      <div>
+        <h1>Уравнения и неравенства</h1>
+        <small>тренажёр для 10–11 классов</small>
+      </div>
+    </div>
+    <nav id="nav">
+      <button data-page="home" class="active">Главная</button>
+      <button data-page="theory">Теория</button>
+      <button data-page="trainer">Тренажёр</button>
+      <button data-page="diagnostic">Диагностика</button>
+      <button data-page="progress">Мой прогресс</button>
+      <button data-page="teacher">Учителю</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="home" class="page active">
+    <div class="hero">
+      <div class="card">
+        <h2>Электронный тренажёр по теме «Уравнения и неравенства»</h2>
+        <p>Здесь собраны теория, задания по типам, диагностика и личная статистика. Всё работает в одном файле: без установки, регистрации и интернета после загрузки.</p>
+        <div class="pillrow">
+          <span class="pill">10–11 классы</span>
+          <span class="pill">подготовка к ЕГЭ</span>
+          <span class="pill">пошаговые решения</span>
+          <span class="pill">локальный прогресс</span>
+        </div>
+        <div class="pillrow no-print">
+          <button class="primary" data-jump="trainer">Начать тренировку</button>
+          <button data-jump="diagnostic">Пройти диагностику</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Как устроен курс</h3>
+        <div class="grid two" style="margin-top:0">
+          <div class="mini"><h3>Теория</h3><p>Короткие алгоритмы, примеры, типичные ошибки.</p></div>
+          <div class="mini"><h3>Тренажёр</h3><p>Задания по темам и уровням сложности.</p></div>
+          <div class="mini"><h3>Диагностика</h3><p>Входной тест и карта освоения тем.</p></div>
+          <div class="mini"><h3>Учителю</h3><p>Экспорт отчёта с результатами ученика.</p></div>
+        </div>
+        <div class="svgbox" style="margin-top:16px">
+          <svg viewBox="0 0 520 230" aria-label="схема работы тренажёра">
+            <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#0f766e"/></linearGradient></defs>
+            <rect x="18" y="20" width="120" height="58" rx="18" fill="#eef2ff" stroke="#c7d2fe"/>
+            <text x="78" y="55" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">Теория</text>
+            <rect x="198" y="20" width="130" height="58" rx="18" fill="#ecfeff" stroke="#99f6e4"/>
+            <text x="263" y="55" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">Задания</text>
+            <rect x="390" y="20" width="112" height="58" rx="18" fill="#f0fdf4" stroke="#bbf7d0"/>
+            <text x="446" y="55" text-anchor="middle" font-size="17" font-weight="700" fill="#1f2937">Прогресс</text>
+            <path d="M140 49 H194" stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>
+            <path d="M330 49 H386" stroke="url(#g)" stroke-width="5" stroke-linecap="round"/>
+            <path d="M445 82 C420 150 235 170 95 94" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 9"/>
+            <text x="260" y="168" text-anchor="middle" font-size="16" fill="#475569">ошибки возвращают к нужной теме</text>
+            <circle cx="262" cy="184" r="20" fill="#fff" stroke="#cbd5e1"/>
+            <text x="262" y="191" text-anchor="middle" font-size="22" fill="#2563eb">↻</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <div><h2>Быстрый старт</h2><p>Можно идти по порядку, а можно сразу открыть нужную тему.</p></div>
+    </div>
+    <div class="grid four">
+      <div class="mini"><h3>1. Повторить алгоритм</h3><p>Открой раздел «Теория» и посмотри схему решения.</p></div>
+      <div class="mini"><h3>2. Решить задачу</h3><p>В тренажёре выбери тип задания и сложность.</p></div>
+      <div class="mini"><h3>3. Разобрать ошибку</h3><p>Подсказка и решение показывают ход рассуждений.</p></div>
+      <div class="mini"><h3>4. Проверить прогресс</h3><p>Статистика сохраняется прямо в браузере.</p></div>
+    </div>
+  </section>
+
+  <section id="theory" class="page">
+    <div class="section-title"><div><h2>Модуль «Теория»</h2><p>Справочник по основным типам уравнений и неравенств.</p></div></div>
+    <div class="card" style="margin-bottom:16px">
+      <h3 style="margin-top:0">Интерактивная схема области определения</h3>
+      <p class="muted">Логарифм log<sub>a</sub>(x + b) существует только при x + b &gt; 0. Подвигайте параметр b и посмотрите, как меняется граница области определения.</p>
+      <label for="domainSlider">Параметр b: <span id="domainValue">2</span></label>
+      <input id="domainSlider" type="range" min="-5" max="5" step="1" value="2" />
+      <div class="svgbox" style="margin-top:12px" id="domainSvg"></div>
+      <p class="formula" id="domainFormula">ОДЗ: x &gt; -2</p>
+    </div>
+    <div id="theoryList" class="theory-list"></div>
+  </section>
+
+  <section id="trainer" class="page">
+    <div class="section-title"><div><h2>Модуль-тренажёр</h2><p>Выберите тему, уровень и решайте задания с проверкой.</p></div></div>
+    <div class="trainer-layout">
+      <aside class="card">
+        <label for="topicSelect">Тема</label>
+        <select id="topicSelect"></select>
+        <label for="difficultySelect">Сложность</label>
+        <select id="difficultySelect">
+          <option value="1">Базовый уровень</option>
+          <option value="2" selected>Средний уровень</option>
+          <option value="3">Повышенный уровень</option>
+          <option value="4">Формат ЕГЭ</option>
+        </select>
+        <div class="pillrow">
+          <button class="primary" id="newTaskBtn">Новая задача</button>
+          <button id="randomTaskBtn">Случайная</button>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+        <p class="small-note">У каждой задачи теперь есть строка «Ответ в виде...». Можно печатать с клавиатуры или использовать мини-клавиатуру под полем ответа. Примеры: <b>3</b>, <b>x&gt;2</b>, <b>(-inf;2)U(5;inf)</b>, <b>pi*n</b>.</p>
+      </aside>
+      <div class="card task-box">
+        <div class="task-head" id="taskHead">
+          <span class="badge">Задание ещё не выбрано</span>
+        </div>
+        <div id="taskCondition" class="condition">Нажмите «Новая задача», чтобы начать.</div>
+        <div id="answerFormat" class="answer-format">После выбора задания здесь появится подсказка по формату ответа.</div>
+        <div class="answer-row">
+          <div>
+            <label for="answerInput">Ваш ответ</label>
+            <input id="answerInput" placeholder="Например: x=3 или (-inf;1)" autocomplete="off" />
+            <div id="trainerKeyboard" class="kbd" aria-label="Мини-клавиатура для ответа"></div>
+          </div>
+          <button class="good" id="checkBtn">Проверить</button>
+        </div>
+        <div class="pillrow no-print">
+          <button id="hintBtn">Показать подсказку</button>
+          <button id="solutionBtn">Разбор решения</button>
+        </div>
+        <div id="trainerMessage" class="message"></div>
+        <div id="solutionBox" class="steps"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="diagnostic" class="page">
+    <div class="section-title"><div><h2>Диагностический модуль</h2><p>Небольшой тест определяет темы, которые стоит повторить.</p></div></div>
+    <div class="card" id="diagStart">
+      <h3 style="margin-top:0">Входное тестирование</h3>
+      <p>Тест состоит из 9 заданий разного типа. После прохождения появится карта освоения тем и рекомендации.</p>
+      <p class="small-note">Перед каждым вопросом будет показано, в каком виде вводить ответ. Например: число <b>3</b>, неравенство <b>x&gt;2</b>, интервал <b>(-inf;2)U(5;inf)</b>, тригонометрическая серия <b>pi*n</b>.</p>
+      <button class="primary" id="startDiagBtn">Начать диагностику</button>
+    </div>
+    <div class="card" id="diagRun" style="display:none">
+      <div class="task-head"><span class="badge" id="diagCounter">Вопрос 1 из 10</span><span class="badge orange" id="diagTopic">Тема</span></div>
+      <div id="diagCondition" class="condition" style="margin-top:14px"></div>
+      <div id="diagAnswerFormat" class="answer-format">Формат ответа появится вместе с заданием.</div>
+      <label for="diagAnswer">Ответ</label>
+      <input id="diagAnswer" placeholder="Например: 3, x>2 или pi*n" />
+      <div id="diagKeyboard" class="kbd" aria-label="Мини-клавиатура для ответа"></div>
+      <div class="pillrow"><button class="good" id="diagCheckBtn">Ответить</button></div>
+      <div id="diagMessage" class="message"></div>
+    </div>
+    <div class="card" id="diagResult" style="display:none"></div>
+  </section>
+
+  <section id="progress" class="page">
+    <div class="section-title"><div><h2>Мой прогресс</h2><p>Статистика хранится локально в браузере на этом устройстве.</p></div><button class="danger no-print" id="resetProgressBtn">Сбросить</button></div>
+    <div class="grid four" id="statCards"></div>
+    <div class="card" style="margin-top:18px">
+      <h3 style="margin-top:0">Карта освоения тем</h3>
+      <div id="topicProgressTable"></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3 style="margin-top:0">История последних ошибок</h3>
+      <div id="errorsList"></div>
+    </div>
+  </section>
+
+  <section id="teacher" class="page">
+    <div class="section-title"><div><h2>Модуль для учителя</h2><p>Отчёт можно скачать и отправить преподавателю. Аккаунты и сервер не нужны.</p></div></div>
+    <div class="grid two">
+      <div class="card">
+        <h3 style="margin-top:0">Экспорт отчёта</h3>
+        <p class="muted">Файл содержит статистику, диагностические результаты и список ошибок. Персональные данные не вводятся.</p>
+        <label for="studentName">Имя ученика для отчёта</label>
+        <input id="studentName" placeholder="Например: Иванова А." />
+        <div class="pillrow"><button class="primary" id="exportReportBtn">Скачать отчёт JSON</button><button id="exportTextBtn">Скачать краткий отчёт</button></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Просмотр отчёта</h3>
+        <p class="muted">Учитель может загрузить JSON-отчёт ученика и быстро увидеть слабые темы.</p>
+        <input type="file" id="importReportInput" accept="application/json,.json" />
+        <div id="importReportView" style="margin-top:14px"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Электронный тренажёр по теме «Уравнения и неравенства». Однофайловая версия для учебного проекта.
+</footer>
+
+<script>
+(function(){
+  const topicNames = {
+    all:'Все темы', linear:'Линейные уравнения и неравенства', quadratic:'Квадратные уравнения и неравенства', rational:'Дробно-рациональные', irrational:'Иррациональные', expo:'Показательные', log:'Логарифмические', trig:'Тригонометрические', mixed:'Комбинированные'
+  };
+  const topicOrder = ['linear','quadratic','rational','irrational','expo','log','trig','mixed'];
+  const difficultyName = {1:'базовый',2:'средний',3:'повышенный',4:'ЕГЭ-формат'};
+  const storeKey = 'eq_ineq_trainer_progress_v2';
+  let currentTask = null;
+  let diagnostic = {tasks:[], index:0, correct:0, answers:[]};
+
+  function defaultProgress(){
+    const byTopic = {};
+    topicOrder.forEach(t => byTopic[t] = {total:0, correct:0});
+    return {createdAt:new Date().toISOString(), byTopic, errors:[], diagnostics:[], solved:0, correct:0};
+  }
+  function loadProgress(){
+    try{
+      const raw = localStorage.getItem(storeKey);
+      if(!raw) return defaultProgress();
+      const data = JSON.parse(raw);
+      topicOrder.forEach(t => { if(!data.byTopic[t]) data.byTopic[t] = {total:0, correct:0}; });
+      data.errors = data.errors || [];
+      data.diagnostics = data.diagnostics || [];
+      data.solved = data.solved || 0;
+      data.correct = data.correct || 0;
+      return data;
+    }catch(e){ return defaultProgress(); }
+  }
+  let progress = loadProgress();
+  function saveProgress(){ localStorage.setItem(storeKey, JSON.stringify(progress)); renderProgress(); }
+
+  function rnd(min,max){return Math.floor(Math.random()*(max-min+1))+min}
+  function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+  function shuffle(arr){return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+  function normalize(s){
+    return String(s||'')
+      .toLowerCase()
+      .replace(/,/g,'.')
+      .replace(/\s+/g,'')
+      .replace(/−/g,'-')
+      .replace(/∞/g,'inf')
+      .replace(/π/g,'pi')
+      .replace(/[{}]/g,'')
+      .replace(/;+/g,';')
+      .replace(/∪/g,'u')
+      .replace(/∈/g,'in')
+      .replace(/∅/g,'empty')
+      .replace(/=/g,'=')
+      .trim();
+  }
+  function numberFrom(s){
+    const v = parseFloat(String(s).replace(',','.').replace(/[^0-9.\-]/g,''));
+    return Number.isFinite(v)?v:null;
+  }
+
+  function formatMath(value){
+    let html = String(value ?? '');
+    html = html.replace(/log_([0-9a-zA-Z]+)/g, 'log<sub>$1</sub>');
+    html = html.replace(/([0-9]+)\^\(([^)]*)\)/g, '$1<sup>$2</sup>');
+    html = html.replace(/([0-9a-zA-Z])\^([0-9a-zA-Z]+)/g, '$1<sup>$2</sup>');
+    html = html.replace(/\bpi\b/g, 'π');
+    return `<span class="math">${html}</span>`;
+  }
+  function answerGuide(task){
+    if(!task) return 'После выбора задания здесь появится подсказка по формату ответа.';
+    const title = (task.title || '').toLowerCase();
+    if(task.topic === 'trig') return 'Ответ в виде тригонометрической серии. Можно писать: pi*n, pi/3+2pi*n, ±pi/3+2pi*n. Кнопку π можно взять на мини-клавиатуре.';
+    if(task.numeric !== undefined && task.numeric !== null) return 'Ответ в виде одного числа. Можно писать просто число, например: 3. Запись x=3 тоже засчитывается.';
+    if(title.includes('область')) return 'Ответ в виде неравенства или промежутка. Например: x>=-2 или [-2;inf).';
+    if(String(task.answer).includes('∪') || String(task.answer).includes('∞')) return 'Ответ в виде промежутка или неравенств. Например: (-inf;2)U(5;inf), x<2 или x>5. Вместо ∞ можно писать inf.';
+    if(String(task.answer).includes('>') || String(task.answer).includes('<')) return 'Ответ в виде неравенства. Например: x>4, x<=-1. Знак можно набрать с мини-клавиатуры.';
+    return 'Ответ в обычном виде. Если есть несколько корней, разделяйте их точкой с запятой: -2;5.';
+  }
+  function renderTaskContent(elId, value){
+    document.getElementById(elId).innerHTML = formatMath(value);
+  }
+  function renderKeyboard(containerId, inputId){
+    const keys = ['π','∞','∪','∈','≤','≥','<','>','±','√','²','³','/','(',')',';','x','n','Z','R','←'];
+    const box = document.getElementById(containerId);
+    if(!box) return;
+    box.innerHTML = keys.map(k=>`<button type="button" data-key="${k}">${k}</button>`).join('');
+    box.addEventListener('click', e=>{
+      const key = e.target.dataset.key;
+      if(!key) return;
+      const input = document.getElementById(inputId);
+      input.focus();
+      if(key === '←'){
+        const start = input.selectionStart || 0;
+        const end = input.selectionEnd || 0;
+        if(start !== end){ input.value = input.value.slice(0,start) + input.value.slice(end); input.setSelectionRange(start,start); }
+        else if(start > 0){ input.value = input.value.slice(0,start-1) + input.value.slice(end); input.setSelectionRange(start-1,start-1); }
+        return;
+      }
+      const start = input.selectionStart ?? input.value.length;
+      const end = input.selectionEnd ?? input.value.length;
+      input.value = input.value.slice(0,start) + key + input.value.slice(end);
+      const pos = start + key.length;
+      input.setSelectionRange(pos,pos);
+    });
+  }
+  function makeTask(topic,title,condition,answer,accept,hints,solution,numeric){
+    return {topic,title,condition,answer,accept:(accept||[]).map(normalize),hints,solution,numeric,checked:false};
+  }
+  function intervalGreater(a){return [`x>${a}`, `(${a};+inf)`, `(${a};inf)`, `(${a};∞)`, `(${a};+∞)`];}
+  function intervalLess(a){return [`x<${a}`, `(-inf;${a})`, `(-∞;${a})`];}
+  function unionOutside(a,b){return [`(-inf;${a})u(${b};inf)`,`(-∞;${a})∪(${b};∞)`,`x<${a};x>${b}`,`x<${a}илиx>${b}`,`x∈(-∞;${a})∪(${b};∞)`];}
+  function intervalBetween(a,b){return [`(${a};${b})`,`x>${a};x<${b}`,`${a}<x<${b}`,`x∈(${a};${b})`];}
+
+  const generators = {
+    linear:[
+      d => {
+        const x = rnd(-8,10), a = pick([2,3,4,5,6,-2,-3,-4]), b = rnd(-12,12);
+        const c = a*x + b;
+        return makeTask('linear','Линейное уравнение',`Решите уравнение: ${a}x ${b>=0?'+':'−'} ${Math.abs(b)} = ${c}`,`x = ${x}`,[String(x),`x=${x}`],[`Перенесите свободный член вправо.`,`Разделите обе части на коэффициент при x.`],[`Получаем ${a}x = ${c-b}.`,`Делим на ${a}: x = ${x}.`],x);
+      },
+      d => {
+        const a = pick([2,3,4,5,-2,-3,-4]); const border = rnd(-5,7); const b = rnd(-8,8); const sign = pick(['>','<']); const c = a*border + b;
+        let ans, accepts, steps;
+        if((sign==='>' && a>0)||(sign==='<' && a<0)){ ans = `x ${sign==='>'?'>':'>'} ${border}`; accepts=intervalGreater(border); steps=[`Переносим свободный член: ${a}x ${sign} ${c-b}.`,`Делим на ${a}. Знак меняется только при делении на отрицательное число.`,`Ответ: x > ${border}.`]; }
+        else { ans = `x < ${border}`; accepts=intervalLess(border); steps=[`Переносим свободный член: ${a}x ${sign} ${c-b}.`,`Делим на ${a}. Если коэффициент отрицательный, знак неравенства меняется.`,`Ответ: x < ${border}.`]; }
+        return makeTask('linear','Линейное неравенство',`Решите неравенство: ${a}x ${b>=0?'+':'−'} ${Math.abs(b)} ${sign} ${c}`,ans,accepts,[`Сначала решайте как обычное линейное уравнение.`,`Не забудьте про смену знака при делении на отрицательное число.`],steps);
+      }
+    ],
+    quadratic:[
+      d => {
+        let r1 = rnd(-7,3), r2 = rnd(1,9); if(r1===r2) r2++;
+        const S = r1+r2, P = r1*r2;
+        const b = -S;
+        const text = `Решите уравнение: x² ${b>=0?'+':'−'} ${Math.abs(b)}x ${P>=0?'+':'−'} ${Math.abs(P)} = 0`;
+        const ans = `x₁ = ${Math.min(r1,r2)}, x₂ = ${Math.max(r1,r2)}`;
+        return makeTask('quadratic','Квадратное уравнение',text,ans,[`${r1};${r2}`,`${r2};${r1}`,`x=${r1};x=${r2}`,`x1=${r1};x2=${r2}`],[`Попробуйте разложить квадратный трёхчлен на множители.`,`Корни подобраны целыми.`],[`Трёхчлен раскладывается как (x − (${r1}))(x − (${r2})) = 0.`,`Отсюда x = ${r1} или x = ${r2}.`]);
+      },
+      d => {
+        let a = rnd(-6,1), b = rnd(2,9); if(a===b) b++;
+        const S = a+b, P=a*b;
+        const sign = pick(['>','<']);
+        const condition = `Решите неравенство: x² ${-S>=0?'+':'−'} ${Math.abs(-S)}x ${P>=0?'+':'−'} ${Math.abs(P)} ${sign} 0`;
+        let answer, accepts, steps;
+        if(sign==='>'){answer=`x ∈ (-∞; ${a}) ∪ (${b}; ∞)`; accepts=unionOutside(a,b); steps=[`Нули выражения: x = ${a} и x = ${b}.`,`Парабола направлена вверх, значит выражение положительно вне промежутка между корнями.`,`Ответ: ${answer}.`];}
+        else{answer=`x ∈ (${a}; ${b})`; accepts=intervalBetween(a,b); steps=[`Нули выражения: x = ${a} и x = ${b}.`,`Парабола направлена вверх, значит выражение отрицательно между корнями.`,`Ответ: ${answer}.`];}
+        return makeTask('quadratic','Квадратное неравенство',condition,answer,accepts,[`Найдите нули квадратного трёхчлена.`,`Используйте метод интервалов.`],steps);
+      }
+    ],
+    rational:[
+      d => {
+        const x0 = rnd(-5,8), q = pick([-4,-3,-2,2,3,4,5]); const m = pick([2,3,-2]);
+        if(x0===-q) return generators.rational[0](d);
+        const p = m*q - (1-m)*x0;
+        return makeTask('rational','Дробно-рациональное уравнение',`Решите уравнение: (x ${p>=0?'+':'−'} ${Math.abs(p)}) / (x ${q>=0?'+':'−'} ${Math.abs(q)}) = ${m}`,`x = ${x0}`,[String(x0),`x=${x0}`],[`Сначала укажите ОДЗ: знаменатель не равен нулю.`,`Затем умножьте обе части на знаменатель.`],[`ОДЗ: x ≠ ${-q}.`,`x ${p>=0?'+':'−'} ${Math.abs(p)} = ${m}(x ${q>=0?'+':'−'} ${Math.abs(q)}).`,`После раскрытия скобок получаем x = ${x0}.`,`Значение не нарушает ОДЗ.`],x0);
+      },
+      d => {
+        const a = rnd(-4,2), b = rnd(3,8);
+        return makeTask('rational','Дробно-рациональное неравенство',`Решите неравенство: ((x ${-a>=0?'+':'−'} ${Math.abs(-a)}) / (x ${-b>=0?'+':'−'} ${Math.abs(-b)})) > 0`,`x ∈ (-∞; ${a}) ∪ (${b}; ∞)`,unionOutside(a,b),[`Нули числителя и знаменателя делят прямую на интервалы.`,`Точка x = ${b} не входит в ответ, потому что знаменатель не равен нулю.`],[`Критические точки: x = ${a} и x = ${b}.`,`На интервалах определяем знак дроби.`,`Дробь положительна, когда числитель и знаменатель одного знака.`,`Ответ: (-∞; ${a}) ∪ (${b}; ∞).`]);
+      }
+    ],
+    irrational:[
+      d => {
+        const b = rnd(2,8), a = rnd(-4,8), x=b*b-a;
+        return makeTask('irrational','Иррациональное уравнение',`Решите уравнение: √(x ${a>=0?'+':'−'} ${Math.abs(a)}) = ${b}`,`x = ${x}`,[String(x),`x=${x}`],[`Правая часть неотрицательна, значит можно возвести обе части в квадрат.`,`После решения проверьте подкоренное выражение.`],[`Возводим в квадрат: x ${a>=0?'+':'−'} ${Math.abs(a)} = ${b*b}.`,`Отсюда x = ${x}.`,`Проверка: √(${x+a}) = ${b}.`],x);
+      },
+      d => {
+        const c = rnd(-3,4); const border = -c;
+        return makeTask('irrational','Область определения корня',`Найдите область допустимых значений выражения: √(x ${c>=0?'+':'−'} ${Math.abs(c)})`,`x ≥ ${border}`,[`x>=${border}`,`[${border};inf)`,`[${border};∞)`],[`Подкоренное выражение должно быть неотрицательным.`],[`Требуем: x ${c>=0?'+':'−'} ${Math.abs(c)} ≥ 0.`,`Получаем x ≥ ${border}.`]);
+      }
+    ],
+    expo:[
+      d => {
+        const base = pick([2,3,5]); const k = rnd(-4,4); const n = rnd(1,7); const x = n-k;
+        return makeTask('expo','Показательное уравнение',`Решите уравнение: ${base}^(x ${k>=0?'+':'−'} ${Math.abs(k)}) = ${base}^${n}`,`x = ${x}`,[String(x),`x=${x}`],[`Основания одинаковые и положительные, не равные 1.`,`Можно приравнять показатели.`],[`x ${k>=0?'+':'−'} ${Math.abs(k)} = ${n}.`,`x = ${x}.`],x);
+      },
+      d => {
+        const k = rnd(-3,4), n=rnd(0,7), x=n-k;
+        return makeTask('expo','Показательное неравенство',`Решите неравенство: 2^(x ${k>=0?'+':'−'} ${Math.abs(k)}) > 2^${n}`,`x > ${x}`,intervalGreater(x),[`Функция 2^x возрастает.`,`Если основания одинаковые и больше 1, знак неравенства сохраняется.`],[`Так как 2 > 1, сравниваем показатели: x ${k>=0?'+':'−'} ${Math.abs(k)} > ${n}.`,`Получаем x > ${x}.`]);
+      }
+    ],
+    log:[
+      d => {
+        const base = pick([2,3,5]); const shift = rnd(-5,5); const n = rnd(1,4); const x=Math.pow(base,n)-shift;
+        return makeTask('log','Логарифмическое уравнение',`Решите уравнение: log_${base}(x ${shift>=0?'+':'−'} ${Math.abs(shift)}) = ${n}`,`x = ${x}`,[String(x),`x=${x}`],[`Сначала запишите ОДЗ.`,`По определению логарифма: log_a y = n означает y = a^n.`],[`ОДЗ: x ${shift>=0?'+':'−'} ${Math.abs(shift)} > 0.`,`x ${shift>=0?'+':'−'} ${Math.abs(shift)} = ${base}^${n} = ${Math.pow(base,n)}.`,`x = ${x}.`],x);
+      },
+      d => {
+        const base=pick([2,3]); const shift=rnd(-3,5); const n=rnd(1,4); const border=Math.pow(base,n)-shift;
+        return makeTask('log','Логарифмическое неравенство',`Решите неравенство: log_${base}(x ${shift>=0?'+':'−'} ${Math.abs(shift)}) > ${n}`,`x > ${border}`,intervalGreater(border),[`Не забудьте ОДЗ.`,`При основании больше 1 логарифмическая функция возрастает.`],[`ОДЗ: x ${shift>=0?'+':'−'} ${Math.abs(shift)} > 0.`,`Так как ${base} > 1, получаем x ${shift>=0?'+':'−'} ${Math.abs(shift)} > ${base}^${n}.`,`Ответ: x > ${border}.`]);
+      }
+    ],
+    trig:[
+      d => makeTask('trig','Простейшее тригонометрическое уравнение',`Решите уравнение: sin x = 0`,`x = πn, n ∈ Z`,['pin','pi*n','x=pin','x=pi*n','kpi','πn'],[`Вспомните, где синус равен нулю на единичной окружности.`],[`sin x = 0 в точках 0, ±π, ±2π и так далее.`,`Общая запись: x = πn, n ∈ Z.`]),
+      d => makeTask('trig','Тригонометрическое уравнение',`Решите уравнение: cos x = 1/2`,`x = ±π/3 + 2πn, n ∈ Z`,['+-pi/3+2pin','±pi/3+2pin','x=±pi/3+2pin','pi/3+2pin;-pi/3+2pin'],[`Косинус равен 1/2 при углах ±π/3.`,`Период косинуса равен 2π.`],[`На единичной окружности cos x = 1/2 при x = π/3 и x = -π/3.`,`С учётом периода: x = ±π/3 + 2πn, n ∈ Z.`])
+    ],
+    mixed:[
+      d => makeTask('mixed','Комбинированное логарифмическое уравнение',`Решите уравнение: log_2(x − 1) + log_2(x + 1) = 3`,`x = 3`,['3','x=3'],[`Сначала найдите ОДЗ.`,`Используйте свойство log a + log b = log(ab).`],[`ОДЗ: x − 1 > 0 и x + 1 > 0, значит x > 1.`,`log_2((x − 1)(x + 1)) = 3.`,`x² − 1 = 8, значит x² = 9.`,`x = ±3, но по ОДЗ подходит только x = 3.`],3),
+      d => makeTask('mixed','Смешанный тип',`Решите уравнение: 2^x = 8 и проверьте, удовлетворяет ли найденное x условию x² − 9 = 0`,`x = 3`,['3','x=3'],[`Сначала решите показательное уравнение.`,`Потом выполните проверку во втором условии.`],[`2^x = 8 = 2^3, значит x = 3.`,`Проверка: 3² − 9 = 0.`,`Ответ: x = 3.`],3)
+    ]
+  };
+
+  function allGenerators(topic){ return topic==='all' ? topicOrder.flatMap(t=>generators[t]) : generators[topic]; }
+  function generateTask(topic,diff){ const arr = allGenerators(topic); return pick(arr)(Number(diff||2)); }
+  function checkAnswer(task,input){
+    const norm = normalize(input);
+    if(task.numeric !== undefined && task.numeric !== null){
+      const n = numberFrom(input);
+      if(n !== null && Math.abs(n - task.numeric) < 1e-9) return true;
+    }
+    if(task.accept.includes(norm)) return true;
+    const answerNorm = normalize(task.answer);
+    return norm === answerNorm;
+  }
+
+  const theory = [
+    {t:'Линейные уравнения и неравенства', key:'linear', algo:['Раскрыть скобки и привести подобные слагаемые.','Перенести выражения с переменной в одну сторону, числа — в другую.','Разделить на коэффициент при переменной.','В неравенствах помнить: при делении на отрицательное число знак меняется.'], mistakes:['Забывают поменять знак неравенства.','Теряют минус при переносе слагаемых.'], example:'3x − 7 > 8 ⇒ 3x > 15 ⇒ x > 5.'},
+    {t:'Квадратные уравнения и неравенства', key:'quadratic', algo:['Найти корни уравнения через дискриминант или разложение на множители.','Для неравенств отметить корни на числовой прямой.','Определить знак на промежутках.','Записать ответ с учётом строгого или нестрогого знака.'], mistakes:['Включают корни при строгом неравенстве.','Путают промежутки, где парабола положительна или отрицательна.'], example:'x² − 5x + 6 > 0 ⇒ (x−2)(x−3)>0 ⇒ x∈(-∞;2)∪(3;∞).'},
+    {t:'Дробно-рациональные уравнения и неравенства', key:'rational', algo:['Сначала найти ОДЗ: знаменатели не равны нулю.','Привести выражения к общему знаменателю или умножить на знаменатель.','Решить полученное уравнение/неравенство.','Проверить, не попали ли запрещённые значения в ответ.'], mistakes:['Забывают исключить нули знаменателя.','Сокращают выражение и теряют выколотую точку.'], example:'(x−2)/(x−5)>0: критические точки 2 и 5, ответ (-∞;2)∪(5;∞).'},
+    {t:'Иррациональные уравнения', key:'irrational', algo:['Записать условия существования корней.','Изолировать корень, если это возможно.','Возвести обе части в квадрат.','Обязательно проверить найденные корни.'], mistakes:['Не делают проверку после возведения в квадрат.','Забывают, что арифметический квадратный корень неотрицателен.'], example:'√(x+5)=4 ⇒ x+5=16 ⇒ x=11.'},
+    {t:'Показательные уравнения и неравенства', key:'expo', algo:['Привести степени к одному основанию.','Если основания одинаковые, сравнить показатели.','Для неравенств учесть монотонность функции a^x.','При 0<a<1 знак неравенства меняется.'], mistakes:['Не учитывают случай 0<a<1.','Пытаются «сократить» разные основания без преобразований.'], example:'3^(x−1)=27 ⇒ 3^(x−1)=3³ ⇒ x=4.'},
+    {t:'Логарифмические уравнения и неравенства', key:'log', algo:['Начать с ОДЗ: выражение под логарифмом положительно.','Применить свойства логарифмов.','Перейти к алгебраическому уравнению/неравенству.','Пересечь результат с ОДЗ.'], mistakes:['Самая частая ошибка — забытая ОДЗ.','При основании 0<a<1 неверно сохраняют знак.'], example:'log₂(x−1)=3 ⇒ x−1=8 ⇒ x=9, ОДЗ выполнена.'},
+    {t:'Тригонометрические уравнения', key:'trig', algo:['Определить простейший вид: sin x=a, cos x=a, tg x=a.','Использовать единичную окружность.','Записать общий вид решения с периодом.','При необходимости выполнить отбор корней.'], mistakes:['Забывают период.','Пишут только один корень вместо серии решений.'], example:'sin x=0 ⇒ x=πn, n∈Z.'}
+  ];
+
+  function renderTheory(){
+    const box = document.getElementById('theoryList');
+    box.innerHTML = theory.map((item,i)=>`<details class="theory-card" ${i===0?'open':''}><summary><span>${item.t}</span><span class="badge">${topicNames[item.key]}</span></summary><div class="theory-body"><h4>Алгоритм</h4><ol>${item.algo.map(x=>`<li>${formatMath(x)}</li>`).join('')}</ol><h4>Типичные ошибки</h4><ul>${item.mistakes.map(x=>`<li>${formatMath(x)}</li>`).join('')}</ul><h4>Пример</h4><div class="formula">${formatMath(item.example)}</div></div></details>`).join('');
+  }
+  function renderDomain(){
+    const b = Number(document.getElementById('domainSlider').value);
+    document.getElementById('domainValue').textContent = b;
+    const border = -b;
+    document.getElementById('domainFormula').textContent = `ОДЗ: x ${b>=0?'>':'>'} ${border}`;
+    const x0 = 260 + border*28;
+    document.getElementById('domainSvg').innerHTML = `<svg viewBox="0 0 560 170"><line x1="35" y1="105" x2="525" y2="105" stroke="#111827" stroke-width="2"/><path d="M515 99 L525 105 L515 111" fill="none" stroke="#111827" stroke-width="2"/><text x="530" y="110" font-size="15">x</text><line x1="260" y1="30" x2="260" y2="135" stroke="#cbd5e1"/><text x="252" y="125" font-size="14">0</text><line x1="${x0}" y1="70" x2="${x0}" y2="120" stroke="#dc2626" stroke-width="3"/><circle cx="${x0}" cy="105" r="7" fill="#fff" stroke="#dc2626" stroke-width="3"/><path d="M${x0+12} 105 H510" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/><text x="${Math.max(40, Math.min(480, x0-22))}" y="58" font-size="16" fill="#dc2626">x = ${border}</text><text x="285" y="42" font-size="16" fill="#475569">logₐ(x ${b>=0?'+':'−'} ${Math.abs(b)}) существует справа от красной точки</text></svg>`;
+  }
+
+  function setPage(id){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active', b.dataset.page===id));
+    if(id==='progress') renderProgress();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  document.getElementById('nav').addEventListener('click',e=>{ if(e.target.dataset.page) setPage(e.target.dataset.page); });
+  document.querySelectorAll('[data-jump]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.jump)));
+
+  function fillSelectors(){
+    const sel = document.getElementById('topicSelect');
+    sel.innerHTML = Object.entries(topicNames).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  }
+  function showTask(task){
+    currentTask = task;
+    document.getElementById('taskHead').innerHTML = `<span class="badge green">${topicNames[task.topic]}</span><span class="badge orange">${task.title}</span>`;
+    renderTaskContent('taskCondition', task.condition);
+    document.getElementById('answerFormat').innerHTML = answerGuide(task);
+    document.getElementById('answerInput').value = '';
+    const msg = document.getElementById('trainerMessage'); msg.className='message'; msg.innerHTML='';
+    const sol = document.getElementById('solutionBox'); sol.className='steps'; sol.innerHTML='';
+    document.getElementById('answerInput').focus();
+  }
+  document.getElementById('newTaskBtn').addEventListener('click',()=>showTask(generateTask(document.getElementById('topicSelect').value,document.getElementById('difficultySelect').value)));
+  document.getElementById('randomTaskBtn').addEventListener('click',()=>showTask(generateTask('all',rnd(1,4))));
+  document.getElementById('checkBtn').addEventListener('click',()=>{
+    if(!currentTask){ showMessage('trainerMessage','Сначала выберите задачу.','info'); return; }
+    const input = document.getElementById('answerInput').value;
+    if(!input.trim()){ showMessage('trainerMessage','Введите ответ, а потом нажмите проверку.','info'); return; }
+    const ok = checkAnswer(currentTask,input);
+    if(!currentTask.checked){ recordResult(currentTask,ok,input); currentTask.checked=true; }
+    if(ok) showMessage('trainerMessage',`Верно. Ответ: <b>${formatMath(currentTask.answer)}</b>.`, 'ok');
+    else showMessage('trainerMessage',`Пока неверно. Проверьте ОДЗ, знаки и граничные точки.`, 'bad');
+  });
+  document.getElementById('hintBtn').addEventListener('click',()=>{
+    if(!currentTask) return showMessage('trainerMessage','Сначала выберите задачу.','info');
+    showMessage('trainerMessage',`Подсказка: ${currentTask.hints.map(x=>`<div>• ${formatMath(x)}</div>`).join('')}`,'info');
+  });
+  document.getElementById('solutionBtn').addEventListener('click',()=>{
+    if(!currentTask) return showMessage('trainerMessage','Сначала выберите задачу.','info');
+    const box = document.getElementById('solutionBox');
+    box.innerHTML = `<b>Разбор</b><ol>${currentTask.solution.map(s=>`<li>${formatMath(s)}</li>`).join('')}</ol><p><b>Ответ:</b> ${formatMath(currentTask.answer)}</p>`;
+    box.classList.add('show');
+  });
+  document.getElementById('answerInput').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('checkBtn').click(); });
+  function showMessage(id,html,type){const el=document.getElementById(id);el.innerHTML=html;el.className=`message show ${type||'info'}`;}
+  function recordResult(task,ok,userAnswer){
+    progress.solved++; if(ok) progress.correct++;
+    progress.byTopic[task.topic].total++; if(ok) progress.byTopic[task.topic].correct++;
+    if(!ok){ progress.errors.unshift({date:new Date().toISOString(), topic:task.topic, condition:task.condition, userAnswer, correctAnswer:task.answer}); progress.errors = progress.errors.slice(0,30); }
+    saveProgress();
+  }
+
+  function startDiagnostic(){
+    const baseTopics = shuffle(topicOrder).slice(0,8);
+    const tasks = baseTopics.map((t,i)=>generateTask(t, i<3?1:i<6?2:3));
+    tasks.push(generateTask('all',4));
+    diagnostic={tasks:shuffle(tasks),index:0,correct:0,answers:[]};
+    document.getElementById('diagStart').style.display='none';
+    document.getElementById('diagResult').style.display='none';
+    document.getElementById('diagRun').style.display='block';
+    renderDiagQuestion();
+  }
+  function renderDiagQuestion(){
+    const t = diagnostic.tasks[diagnostic.index];
+    document.getElementById('diagCounter').textContent = `Вопрос ${diagnostic.index+1} из ${diagnostic.tasks.length}`;
+    document.getElementById('diagTopic').textContent = topicNames[t.topic];
+    renderTaskContent('diagCondition', t.condition);
+    document.getElementById('diagAnswerFormat').innerHTML = answerGuide(t);
+    document.getElementById('diagAnswer').value='';
+    const msg=document.getElementById('diagMessage'); msg.className='message'; msg.innerHTML='';
+    document.getElementById('diagAnswer').focus();
+  }
+  document.getElementById('startDiagBtn').addEventListener('click',startDiagnostic);
+  document.getElementById('diagCheckBtn').addEventListener('click',()=>{
+    const task = diagnostic.tasks[diagnostic.index];
+    const input = document.getElementById('diagAnswer').value;
+    if(!input.trim()) return showMessage('diagMessage','Введите ответ.','info');
+    const ok = checkAnswer(task,input);
+    diagnostic.answers.push({topic:task.topic, condition:task.condition, userAnswer:input, correctAnswer:task.answer, ok});
+    if(ok) diagnostic.correct++;
+    recordResult(task,ok,input);
+    diagnostic.index++;
+    if(diagnostic.index < diagnostic.tasks.length) renderDiagQuestion(); else finishDiagnostic();
+  });
+  document.getElementById('diagAnswer').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('diagCheckBtn').click(); });
+  function finishDiagnostic(){
+    const result = {date:new Date().toISOString(), correct:diagnostic.correct, total:diagnostic.tasks.length, answers:diagnostic.answers};
+    progress.diagnostics.unshift(result); progress.diagnostics = progress.diagnostics.slice(0,10); saveProgress();
+    document.getElementById('diagRun').style.display='none';
+    const percent = Math.round(100*result.correct/result.total);
+    const weak = diagnostic.answers.filter(a=>!a.ok).map(a=>a.topic);
+    const uniqueWeak = [...new Set(weak)];
+    document.getElementById('diagResult').style.display='block';
+    document.getElementById('diagResult').innerHTML = `<h3 style="margin-top:0">Результат диагностики: ${result.correct} из ${result.total} (${percent}%)</h3><div class="progress-bar"><span style="width:${percent}%"></span></div><h4>Рекомендации</h4>${uniqueWeak.length?`<p>Стоит повторить: <b>${uniqueWeak.map(t=>topicNames[t]).join(', ')}</b>.</p>`:`<p>Отличный результат. Можно переходить к заданиям повышенного уровня.</p>`}<div class="pillrow"><button class="primary" onclick="location.reload()">Обновить страницу</button><button data-jump="progress" onclick="document.querySelector('[data-page=progress]').click()">Открыть прогресс</button></div>`;
+  }
+
+  function renderProgress(){
+    const total = progress.solved || 0;
+    const correct = progress.correct || 0;
+    const percent = total?Math.round(100*correct/total):0;
+    document.getElementById('statCards').innerHTML = `<div class="mini"><p class="stat-number">${total}</p><p>решено всего</p></div><div class="mini"><p class="stat-number">${correct}</p><p>верных ответов</p></div><div class="mini"><p class="stat-number">${percent}%</p><p>точность</p></div><div class="mini"><p class="stat-number">${progress.diagnostics.length}</p><p>диагностик</p></div>`;
+    const rows = topicOrder.map(t=>{
+      const s=progress.byTopic[t]||{total:0,correct:0}; const p=s.total?Math.round(100*s.correct/s.total):0;
+      const label = s.total===0?'нет данных':p>=80?'хорошо':p>=55?'повторить':'слабая зона';
+      const cls = s.total===0?'':p>=80?'green':p>=55?'orange':'red';
+      return `<tr><td>${topicNames[t]}</td><td>${s.correct}/${s.total}</td><td><div class="progress-bar"><span style="width:${p}%"></span></div></td><td><span class="badge ${cls}">${label}</span></td></tr>`;
+    }).join('');
+    document.getElementById('topicProgressTable').innerHTML = `<table><thead><tr><th>Тема</th><th>Верно</th><th>Освоение</th><th>Статус</th></tr></thead><tbody>${rows}</tbody></table>`;
+    if(!progress.errors.length) document.getElementById('errorsList').innerHTML='<p class="muted">Ошибок пока нет.</p>';
+    else document.getElementById('errorsList').innerHTML = `<table><thead><tr><th>Дата</th><th>Тема</th><th>Задание</th><th>Ваш ответ</th><th>Верный ответ</th></tr></thead><tbody>${progress.errors.slice(0,10).map(e=>`<tr><td>${new Date(e.date).toLocaleString('ru-RU')}</td><td>${topicNames[e.topic]||e.topic}</td><td>${formatMath(e.condition)}</td><td>${e.userAnswer}</td><td>${formatMath(e.correctAnswer)}</td></tr>`).join('')}</tbody></table>`;
+  }
+  document.getElementById('resetProgressBtn').addEventListener('click',()=>{ if(confirm('Сбросить весь прогресс на этом устройстве?')){ progress=defaultProgress(); saveProgress(); }});
+
+  function makeReport(){
+    return {app:'Электронный тренажёр: уравнения и неравенства', version:'1.1', student:document.getElementById('studentName').value.trim()||'без имени', exportedAt:new Date().toISOString(), progress};
+  }
+  function download(name,content,type){
+    const blob = new Blob([content],{type:type||'text/plain;charset=utf-8'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  }
+  document.getElementById('exportReportBtn').addEventListener('click',()=>download('report_equations_inequalities.json',JSON.stringify(makeReport(),null,2),'application/json;charset=utf-8'));
+  document.getElementById('exportTextBtn').addEventListener('click',()=>{
+    const r=makeReport(); const p=r.progress; const total=p.solved||0; const percent=total?Math.round(100*(p.correct||0)/total):0;
+    const lines=[`Отчёт ученика: ${r.student}`,`Дата: ${new Date(r.exportedAt).toLocaleString('ru-RU')}`,`Решено: ${total}`,`Верно: ${p.correct||0}`,`Точность: ${percent}%`,'','По темам:'];
+    topicOrder.forEach(t=>{const s=p.byTopic[t]; const pp=s.total?Math.round(100*s.correct/s.total):0; lines.push(`${topicNames[t]||t}: ${s.correct}/${s.total} (${pp}%)`);});
+    if(p.errors.length){lines.push('','Последние ошибки:'); p.errors.slice(0,10).forEach(e=>lines.push(`- ${topicNames[e.topic]||e.topic}: ${e.condition}; ответ ученика: ${e.userAnswer}; верный: ${e.correctAnswer}`));}
+    download('short_report_equations_inequalities.txt',lines.join('\n'),'text/plain;charset=utf-8');
+  });
+  document.getElementById('importReportInput').addEventListener('change',e=>{
+    const file=e.target.files[0]; if(!file) return;
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const r=JSON.parse(reader.result); const p=r.progress; const total=p.solved||0; const percent=total?Math.round(100*(p.correct||0)/total):0;
+        const weak=topicOrder.filter(t=>{const s=p.byTopic[t]||{total:0,correct:0}; return s.total>0 && (s.correct/s.total)<.6;});
+        document.getElementById('importReportView').innerHTML=`<div class="mini"><h3>${r.student||'Ученик'}</h3><p>Решено: <b>${total}</b>, точность: <b>${percent}%</b></p><p>${weak.length?'Слабые темы: <b>'+weak.map(t=>topicNames[t]).join(', ')+'</b>':'Выраженных слабых тем по отчёту нет.'}</p></div>`;
+      }catch(err){document.getElementById('importReportView').innerHTML='<div class="message show bad">Не удалось прочитать файл отчёта.</div>';}
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('domainSlider').addEventListener('input',renderDomain);
+  renderKeyboard('trainerKeyboard','answerInput'); renderKeyboard('diagKeyboard','diagAnswer'); renderTheory(); renderDomain(); fillSelectors(); renderProgress(); showTask(generateTask('linear',1));
+})();
+</script>
+</body>
+</html>
